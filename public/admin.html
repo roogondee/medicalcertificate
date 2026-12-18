@@ -506,10 +506,19 @@ function ensureStaffEmails(ids){
     .then(function(rows){ (rows||[]).forEach(function(r){ STAFF[r.id] = r.email; }); })
     .catch(function(){});
 }
+// เปิดใบรับรองจากลิงก์ระบบทะเบียนคนไข้: admin.html#edit=<HN>
+function openFromHash(){
+  var m = /^#edit=([0-9A-Za-z-]+)$/.exec(location.hash || '');
+  if(!m) return;
+  history.replaceState(null, '', location.pathname);
+  if(byHn(m[1])) editCert(m[1]);
+}
+window.addEventListener('hashchange', openFromHash);
 function loadList(){
   api('/rest/v1/certificates?select=*&order=exam_date.desc,hn.desc&limit=1000')
     .then(function(rows){
       ROWS = rows || []; drawList(); drawStats();
+      openFromHash();
       var ids = [];
       ROWS.forEach(function(c){ if(c.created_by) ids.push(c.created_by); if(c.confirmed_by) ids.push(c.confirmed_by); if(c.lab_verified_by) ids.push(c.lab_verified_by); });
       ensureStaffEmails(ids).then(function(){ drawList(); });
